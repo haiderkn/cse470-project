@@ -10,6 +10,7 @@ pydantic[email]>=2.7
 pydantic-settings>=2.3
 pyjwt>=2.9
 bcrypt>=4.2
+<<<<<<< HEAD
 # File uploads (multipart forms)
 python-multipart>=0.0.9
 # HTTP client for the Gemini AI screening API
@@ -18,3 +19,6 @@ httpx>=0.27
 fpdf2>=2.7
 # Time zone data (needed on Windows for Asia/Dhaka)
 tzdata>=2024.1
+=======
+psycopg[binary]>=3.1
+>>>>>>> origin/main

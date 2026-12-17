@@ -19,8 +19,13 @@ class Settings(BaseSettings):
     # Used in emails so links point at the React app.
     frontend_url: str = "http://localhost:5173"
 
+<<<<<<< HEAD
     # ----- Database -----
     database_url: str = "postgresql+psycopg://petcare:petcare@localhost:5432/petcare_db"
+=======
+    # ----- Database (default SQLite for instant setup; override with PostgreSQL in .env) -----
+    database_url: str = "sqlite:///./app.db"
+>>>>>>> origin/main
     echo_sql: bool = False
 
     # ----- JWT (used by core/security.py) -----

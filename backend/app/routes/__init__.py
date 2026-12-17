@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+<<<<<<< HEAD
 from app.routes import (
     adoption_routes,
     ai_screening_routes,
@@ -31,9 +32,18 @@ from app.routes import (
     support_routes,
     training_video_routes,
 )
+=======
+from app.routes import auth_routes, owner_routes, paths, pet_routes, task_routes
+>>>>>>> origin/main
 
 api_router = APIRouter(prefix=paths.API_PREFIX)
 
 # ---- Shared / Lead ----
 api_router.include_router(auth_routes.router)
+<<<<<<< HEAD
 api_router.include_router(notification_routes.router)
+=======
+api_router.include_router(owner_routes.router)
+api_router.include_router(pet_routes.router)
+api_router.include_router(task_routes.router)
+>>>>>>> origin/main
