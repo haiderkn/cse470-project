@@ -43,13 +43,20 @@ export function AuthProvider({ children }) {
     persist(auth);
   }
 
-  async function register(name, email, password) {
+  async function register(name, email, password, role = 'USER') {
     const auth = await api('/api/auth/register', {
       method: 'POST',
       auth: false,
-      body: { name, email, password },
+      body: { name, email, password, role },
     });
     persist(auth);
+  }
+
+  // Called after the profile page renames the user.
+  function updateUser(changes) {
+    const next = { ...user, ...changes };
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    setUser(next);
   }
 
   function logout() {
@@ -58,7 +65,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
-  const value = { user, loading, login, register, logout };
+  const value = { user, loading, login, register, logout, updateUser };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
