@@ -1,39 +1,29 @@
-from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from datetime import date, datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Date, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-
-if TYPE_CHECKING:
-    from app.models.user import User
-
-
-def _now() -> datetime:
-    return datetime.now(timezone.utc)
+from app.core.timeutils import utc_now
 
 
 class Pet(Base):
-    """Pet entity belonging to an owner."""
+    """A pet profile (F9). Adoption (F13) moves a pet to a new owner."""
 
     __tablename__ = "pets"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    name: Mapped[str] = mapped_column(String(100), nullable=False)
-    species: Mapped[str] = mapped_column(String(50), nullable=False)  # e.g., Dog, Cat, Bird, Rabbit
-    breed: Mapped[str | None] = mapped_column(String(100), nullable=True, default=None)
-    age: Mapped[str | None] = mapped_column(String(50), nullable=True, default=None)  # e.g., "2 years", "6 months"
-    gender: Mapped[str | None] = mapped_column(String(20), nullable=True, default=None)  # Male, Female, Other
-    weight: Mapped[str | None] = mapped_column(String(30), nullable=True, default=None)  # e.g., "4.5 kg"
-    photo_url: Mapped[str | None] = mapped_column(String(500), nullable=True, default=None)
-    care_notes: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)  # Dietary, medication, habits
-
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    name: Mapped[str] = mapped_column(String(100))
+    species: Mapped[str] = mapped_column(String(50))
+    breed: Mapped[str | None] = mapped_column(String(100), default=None)
+    sex: Mapped[str | None] = mapped_column(String(10), default=None)  # MALE / FEMALE / UNKNOWN
+    birth_date: Mapped[date | None] = mapped_column(Date, default=None)
+    weight_kg: Mapped[float | None] = mapped_column(Float, default=None)
+    color: Mapped[str | None] = mapped_column(String(100), default=None)
+    photo_url: Mapped[str | None] = mapped_column(String(300), default=None)
+    care_notes: Mapped[str | None] = mapped_column(Text, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), default=_now, onupdate=_now
+        DateTime(timezone=True), default=utc_now, onupdate=utc_now
     )
-
-    owner: Mapped["User"] = relationship(back_populates="pets")

@@ -5,49 +5,26 @@ from app.core.dependencies import bearer_scheme
 from app.routes import paths
 from app.views.pet import PetResponse
 
-router = APIRouter(
-    prefix=paths.PETS,
-    tags=["Pets"],
-    dependencies=[Depends(bearer_scheme)],
-)
+router = APIRouter(prefix=paths.PETS, tags=["Pets (F9)"], dependencies=[Depends(bearer_scheme)])
 
 router.add_api_route(
-    "",
-    pet_controller.list_pets,
-    methods=["GET"],
-    response_model=list[PetResponse],
-    summary="List all pets for the current owner",
+    "", pet_controller.list_my_pets, methods=["GET"], response_model=list[PetResponse], summary="My pets"
 )
-
 router.add_api_route(
-    paths.PET_BY_ID,
-    pet_controller.get_pet,
-    methods=["GET"],
-    response_model=PetResponse,
-    summary="Get one pet by ID",
+    "", pet_controller.create_pet, methods=["POST"],
+    response_model=PetResponse, status_code=status.HTTP_201_CREATED, summary="Add a pet",
 )
-
 router.add_api_route(
-    "",
-    pet_controller.create_pet,
-    methods=["POST"],
-    response_model=PetResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="Add a new pet profile",
+    paths.PET_BY_ID, pet_controller.get_pet, methods=["GET"], response_model=PetResponse, summary="One pet"
 )
-
 router.add_api_route(
-    paths.PET_BY_ID,
-    pet_controller.update_pet,
-    methods=["PUT"],
-    response_model=PetResponse,
-    summary="Update a pet profile",
+    paths.PET_BY_ID, pet_controller.update_pet, methods=["PUT"], response_model=PetResponse, summary="Edit a pet"
 )
-
 router.add_api_route(
-    paths.PET_BY_ID,
-    pet_controller.delete_pet,
-    methods=["DELETE"],
-    status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete a pet profile",
+    paths.PET_BY_ID, pet_controller.delete_pet, methods=["DELETE"],
+    status_code=status.HTTP_204_NO_CONTENT, summary="Delete a pet",
+)
+router.add_api_route(
+    paths.PET_PHOTO, pet_controller.upload_photo, methods=["POST"],
+    response_model=PetResponse, summary="Upload the pet's photo",
 )

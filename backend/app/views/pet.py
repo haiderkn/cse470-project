@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import Field, field_validator
 
@@ -6,44 +6,37 @@ from app.views.auth import CamelModel
 
 
 class PetRequest(CamelModel):
-    """Payload to create or update a pet profile."""
-
-    name: str = Field(max_length=100)
-    species: str = Field(max_length=50)
+    name: str = Field(min_length=1, max_length=100)
+    species: str = Field(min_length=2, max_length=50, examples=["Dog", "Cat"])
     breed: str | None = Field(default=None, max_length=100)
-    age: str | None = Field(default=None, max_length=50)
-    gender: str | None = Field(default=None, max_length=20)
-    weight: str | None = Field(default=None, max_length=30)
-    photo_url: str | None = Field(default=None, max_length=500)
-    care_notes: str | None = Field(default=None, max_length=2000)
+    sex: str | None = Field(default=None, pattern="^(MALE|FEMALE|UNKNOWN)$")
+    birth_date: date | None = None
+    weight_kg: float | None = Field(default=None, gt=0, le=500)
+    color: str | None = Field(default=None, max_length=100)
+    care_notes: str | None = Field(default=None, max_length=4000)
 
-    @field_validator("name")
+    @field_validator("birth_date")
     @classmethod
-    def name_not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Pet name is required")
-        return v.strip()
-
-    @field_validator("species")
-    @classmethod
-    def species_not_blank(cls, v: str) -> str:
-        if not v.strip():
-            raise ValueError("Species is required (e.g., Dog, Cat, Bird)")
-        return v.strip()
+    def not_in_future(cls, v: date | None) -> date | None:
+        if v and v > date.today():
+            raise ValueError("Birth date can't be in the future")
+        return v
 
 
 class PetResponse(CamelModel):
-    """Outgoing pet view for responses."""
-
     id: int
+    owner_id: int
+    owner_name: str
     name: str
     species: str
     breed: str | None
-    age: str | None
-    gender: str | None
-    weight: str | None
+    sex: str | None
+    birth_date: date | None
+    age_text: str | None
+    weight_kg: float | None
+    color: str | None
     photo_url: str | None
     care_notes: str | None
-    owner_id: int
+    allergies: list[str]
+    is_mine: bool
     created_at: datetime
-    updated_at: datetime
