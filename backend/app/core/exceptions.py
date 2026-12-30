@@ -4,12 +4,13 @@
       "timestamp": "2026-01-01T10:00:00Z",
       "status": 404,
       "error": "Not Found",
-      "message": "Task not found with id 5",
-      "path": "/api/tasks/5"
+      "message": "Pet not found with id 5",
+      "path": "/api/pets/5"
     }
 
 `fieldErrors` is added for validation failures (HTTP 422).
 """
+import logging
 from datetime import datetime, timezone
 from http import HTTPStatus
 
@@ -17,6 +18,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger("app")
 
 
 class AppError(Exception):
@@ -52,6 +55,30 @@ class InvalidCredentialsError(AppError):
 
 class UnauthorizedError(AppError):
     status_code = 401
+
+
+class ForbiddenError(AppError):
+    """Logged in, but not allowed to do this."""
+
+    status_code = 403
+
+
+class BadRequestError(AppError):
+    """The request breaks a business rule (e.g. cancelling too late)."""
+
+    status_code = 400
+
+
+class ConflictError(AppError):
+    """The request clashes with existing data (e.g. a slot already booked)."""
+
+    status_code = 409
+
+
+class ExternalServiceError(AppError):
+    """A third-party service (AI, payment gateway) failed."""
+
+    status_code = 502
 
 
 def _body(status: int, message: str, path: str, field_errors: dict | None = None) -> dict:
@@ -99,7 +126,7 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected(request: Request, exc: Exception):
-        # In a real app, log the full stack trace here.
+        logger.exception("Unhandled error on %s", request.url.path)
         return JSONResponse(
             _body(500, "Something went wrong", request.url.path), status_code=500
         )

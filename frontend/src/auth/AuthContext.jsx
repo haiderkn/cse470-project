@@ -52,13 +52,20 @@ export function AuthProvider({ children }) {
     persist(auth);
   }
 
-  async function register(name, email, password) {
+  async function register(name, email, password, role = 'USER') {
     const auth = await api('/api/auth/register', {
       method: 'POST',
       auth: false,
-      body: { name, email, password },
+      body: { name, email, password, role },
     });
     persist(auth);
+  }
+
+  // Called after the profile page renames the user.
+  function updateUser(changes) {
+    const next = { ...user, ...changes };
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+    setUser(next);
   }
 
   function logout() {
